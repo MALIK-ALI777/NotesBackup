@@ -12,8 +12,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.OneTimeWorkRequest;
 import androidx.work.PeriodicWorkRequest;
-import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
 
 import java.util.concurrent.TimeUnit;
@@ -50,26 +50,27 @@ public class MainActivity extends AppCompatActivity {
             // Save the note first, the worker reads it from here.
             prefs.edit().putString("note_text", etNote.getText().toString()).apply();
 
-            // Daily backup. CANCEL_AND_REENQUEUE restarts the schedule,
-            // so the backup also runs right now when the button is tapped.
+            // Back up right now with a one-time request.
+            OneTimeWorkRequest backupNow =
+                    new OneTimeWorkRequest.Builder(BackupWorker.class).build();
+            workManager.enqueue(backupNow);
+
+            // Also make sure the daily backup is scheduled.
             PeriodicWorkRequest dailyBackup =
                     new PeriodicWorkRequest.Builder(BackupWorker.class, 1, TimeUnit.DAYS)
                             .build();
             workManager.enqueueUniquePeriodicWork(
                     DAILY_BACKUP,
-                    ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE,
+                    ExistingPeriodicWorkPolicy.KEEP,
                     dailyBackup);
-        });
 
-        // Show the current state of the backup work on the screen.
-        workManager.getWorkInfosForUniqueWorkLiveData(DAILY_BACKUP)
-                .observe(this, workInfos -> {
-                    if (workInfos == null || workInfos.isEmpty()) {
-                        tvStatus.setText("Backup status: not started yet");
-                        return;
-                    }
-                    WorkInfo info = workInfos.get(0);
-                    tvStatus.setText("Backup status: " + info.getState());
-                });
+            // Show the state of this backup on the screen.
+            workManager.getWorkInfoByIdLiveData(backupNow.getId())
+                    .observe(this, info -> {
+                        if (info != null) {
+                            tvStatus.setText("Backup status: " + info.getState());
+                        }
+                    });
+        });
     }
 }

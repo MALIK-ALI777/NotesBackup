@@ -19,9 +19,9 @@ WorkManager, and repeats the backup every day.
 4. The **Back up now** button saves the note text and enqueues the backup work.
 5. `MainActivity` observes the `WorkInfo` LiveData and shows the current
    state (ENQUEUED, RUNNING, SUCCEEDED...) in a TextView.
-6. The work is a `PeriodicWorkRequest` repeating every 1 day, enqueued as
-   unique work. Tapping the button restarts the schedule
-   (`CANCEL_AND_REENQUEUE`), so a backup also runs straight away.
+6. The daily backup is a `PeriodicWorkRequest` repeating every 1 day,
+   enqueued as unique work. The button also enqueues a one-time request so
+   tapping it backs up straight away instead of waiting for the daily run.
 
 ## How to run
 
