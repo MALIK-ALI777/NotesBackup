@@ -1,0 +1,5 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Base.Theme.NotesBackup" parent="Theme.Material3.DayNight.NoActionBar" />
+
+    <style name="Theme.NotesBackup" parent="Base.Theme.NotesBackup" />
+</resources>
